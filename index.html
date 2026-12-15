@@ -1,0 +1,545 @@
+<title>لوکس‌اتو</title>
+<meta name="claude:search" content="Persian right-to-left demo storefront for a luxury car accessories shop: auto-rotating hero banner with a countdown, category tiles, an interactive window tint preview slider, product listing with filters, product pages and a working cart. Sells tinted window film, headlights and taillights, gear knobs, consoles, steering wheels, seat covers, exhausts, horns and car fridges. Dark graphite and brass look with vector illustrations. Similar to an online auto parts shop template.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;900&display=swap">
+<style>
+/* Layout concept: a dark showroom. One big auto-rotating hero banner, then scenes that slide in turn: categories, a tint studio, a product rail, a luxury spotlight. Brass is the only accent. */
+:root{
+  --bg:#0c0e11; --bg2:#12151a; --surface:#171b21; --surface2:#1f242c; --line:#2a303a;
+  --fg:#efede7; --muted:#a2a8b3; --accent:#dcae62; --accent-ink:#1b1306; --steel:#86a0bd;
+  --ok:#5cc29a; --danger:#ef6b6b;
+  --display:'Lalezar','Vazirmatn',Tahoma,sans-serif;
+  --text:'Vazirmatn',Tahoma,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f5f3ee; --bg2:#ece9e2; --surface:#ffffff; --surface2:#f0ede6; --line:#d9d5ca;
+    --fg:#17191d; --muted:#596070; --accent:#a8741f; --accent-ink:#ffffff; --steel:#3f5f82;
+    --ok:#1f8a63; --danger:#c23b3b; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f5f3ee; --bg2:#ece9e2; --surface:#ffffff; --surface2:#f0ede6; --line:#d9d5ca;
+  --fg:#17191d; --muted:#596070; --accent:#a8741f; --accent-ink:#ffffff; --steel:#3f5f82;
+  --ok:#1f8a63; --danger:#c23b3b; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.8 var(--text);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:1240px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stage{--a-fg:#eceae4;--a-steel:#86a0bd;--a-accent:#dcae62;--a-dark:#262b33;--a-red:#e24a4a;
+  background:radial-gradient(circle at 50% 36%,#262c36 0,#13161b 72%);border-radius:14px;display:grid;place-items:center;aspect-ratio:1/1;min-width:0}
+.stage svg{width:80%;height:80%}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:64px}
+.logo{font-family:var(--display);font-size:1.7rem;line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.logo i svg{width:16px;height:16px}
+.nav{display:flex;gap:4px;margin-inline-start:12px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav a{padding:6px 14px;border-radius:999px;color:var(--muted);white-space:nowrap;font-weight:500}
+.nav a:hover{color:var(--fg)}
+.nav a[aria-current="page"]{color:var(--accent-ink);background:var(--accent)}
+.cartbtn{margin-inline-start:auto;position:relative;display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:500}
+.cartbtn svg{width:20px;height:20px}
+.cartbtn b{position:absolute;top:-6px;inset-inline-start:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:.75rem;display:grid;place-items:center;padding:0 5px}
+@media(max-width:700px){.top .wrap{flex-wrap:wrap;gap:8px 12px;padding-block:8px}.nav{order:3;width:100%;margin:0}.cartbtn span{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:10px 20px;border-radius:999px;cursor:pointer;font-weight:700;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.ghost{background:transparent}
+.btn svg{width:18px;height:18px}
+
+/* hero */
+.hero{border-bottom:1px solid var(--line);position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding-block:48px 84px}
+.s1{background:radial-gradient(60% 90% at 25% 40%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%),var(--bg)}
+.s2{background:radial-gradient(60% 90% at 25% 40%,color-mix(in srgb,var(--steel) 26%,transparent),transparent 70%),var(--bg)}
+.s3{background:radial-gradient(60% 90% at 25% 40%,color-mix(in srgb,var(--accent) 12%,var(--steel) 14%),transparent 70%),var(--bg)}
+.s4{background:radial-gradient(60% 90% at 25% 40%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),var(--bg2)}
+.slide .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.slide .copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700;letter-spacing:.02em;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);padding:2px 14px;border-radius:999px}
+.slide h1,.slide h2{font-family:var(--display);font-weight:400;font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:1.25}
+.slide p.lead{color:var(--muted);font-size:1.1rem;max-width:34em}
+.slide .art{justify-self:center;width:min(100%,380px);position:relative}
+.slide .art::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+.slide .art .stage{border-radius:50%}
+.slide .art .stage svg{width:72%;height:72%}
+.count{display:flex;gap:10px;direction:ltr}
+.count div{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:68px;padding:8px 10px;text-align:center;direction:rtl}
+.count b{display:block;font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.count small{color:var(--muted);font-size:.75rem}
+.hbar{position:absolute;inset-inline:0;bottom:22px;z-index:2;pointer-events:none}
+.hbar .wrap{display:flex;align-items:center;gap:16px;pointer-events:none}
+.dots{display:flex;gap:8px;pointer-events:auto}
+.dot{width:46px;height:5px;border-radius:3px;background:var(--line);border:0;padding:0;cursor:pointer;position:relative;overflow:hidden}
+.dot::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:right}
+.dot.on::after{animation:fill 6s linear forwards}
+.hero.paused .dot.on::after{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.arrows{margin-inline-start:auto;display:flex;gap:8px;pointer-events:auto}
+.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
+.arrows button:hover{background:var(--accent);color:var(--accent-ink)}
+@media(max-width:760px){
+  .slide{padding-block:28px 84px}
+  .slide .wrap{grid-template-columns:1fr;gap:24px}
+  .slide .art{order:-1;width:min(70%,240px)}
+  .dot{width:30px}
+}
+
+/* sections */
+.sec{padding-block:72px}
+.sec.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.sechead h2{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.3}
+.sechead p{color:var(--muted);max-width:36em}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
+.trust div{padding:18px 16px;display:flex;gap:12px;align-items:center;border-inline-start:1px solid var(--line)}
+.trust div:first-child{border-inline-start:0}
+.trust svg{width:30px;height:30px;color:var(--accent);flex:none}
+.trust b{display:block;line-height:1.4}
+.trust small{color:var(--muted)}
+@media(max-width:820px){.trust{grid-template-columns:1fr 1fr}.trust div:nth-child(3){border-inline-start:0}.trust div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:420px){.trust{grid-template-columns:1fr}.trust div{border-inline-start:0;border-top:1px solid var(--line)}.trust div:first-child{border-top:0}}
+
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.cat{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:transform .2s,border-color .2s}
+.cat:hover{transform:translateY(-4px);border-color:var(--accent)}
+.cat .stage{aspect-ratio:4/3}
+.cat span{font-weight:700;padding-inline:4px 4px}
+.cat small{color:var(--muted);padding-inline:4px;margin-top:-10px}
+
+/* tint studio */
+.tint{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center}
+.tint .view{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000;min-width:0}
+.tint svg{display:block;width:100%;height:auto}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel h2{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.3}
+.panel p{color:var(--muted)}
+.read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.read b{font-family:var(--display);font-weight:400;font-size:3rem;line-height:1;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);padding:4px 16px;border-radius:999px;cursor:pointer;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+@media(max-width:860px){.tint{grid-template-columns:1fr}}
+
+/* products */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:18px}
+.pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;gap:10px;min-width:0;transition:border-color .2s,transform .2s}
+.pc:hover{border-color:var(--accent);transform:translateY(-3px)}
+.pc .stage{position:relative}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--accent);color:var(--accent-ink);font-size:.75rem;font-weight:700;padding:0 10px;border-radius:999px;line-height:1.7}
+.pc h3{font-size:1rem;font-weight:700;line-height:1.6;padding-inline:4px}
+.pc .meta{color:var(--muted);font-size:.85rem;padding-inline:4px;margin-top:-6px}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-inline:4px}
+.price b{font-size:1.05rem}
+.price s{color:var(--muted);font-size:.85rem}
+.pc .btn{margin-top:auto;padding:8px 14px}
+.railwrap{position:relative}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-block:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail .pc{flex:0 0 min(260px,72%);scroll-snap-align:start}
+.railctl{display:flex;gap:8px}
+.railctl button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
+.railctl button:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* spotlight */
+.spot{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.spot .stage{max-width:440px;justify-self:center;width:100%;border-radius:28px}
+.spot h2{font-family:var(--display);font-weight:400;font-size:clamp(2rem,4vw,3.2rem);line-height:1.3;margin-bottom:12px}
+.spot ul{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:12px}
+.spot li{display:flex;gap:12px;align-items:flex-start;color:var(--muted)}
+.spot li svg{width:22px;height:22px;color:var(--accent);flex:none;margin-top:5px}
+.spot li b{color:var(--fg)}
+@media(max-width:820px){.spot{grid-template-columns:1fr;gap:28px}}
+.cta{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:28px;padding:40px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta h2{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.4}
+.cta p{color:var(--muted)}
+
+/* shop page */
+.page{padding-block:40px 80px}
+.page>.wrap>h1,.pagehead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,4.5vw,3.2rem);line-height:1.3}
+.pagehead{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.pagehead p{color:var(--muted)}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=text],input[type=tel],textarea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%}
+select{width:auto;padding-block:8px}
+.count-note{color:var(--muted);font-size:.9rem}
+
+/* product detail */
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.detail .stage{border-radius:24px}
+.detail .info{display:flex;flex-direction:column;gap:16px;min-width:0}
+.crumb{color:var(--muted);font-size:.9rem}
+.crumb a:hover{color:var(--accent)}
+.detail h1{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1.35}
+.detail .price b{font-size:1.7rem}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:8px;color:var(--muted)}
+.feat li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin-inline-end:10px}
+@media(max-width:820px){.detail{grid-template-columns:1fr}}
+
+/* cart */
+.cartgrid{display:grid;grid-template-columns:1.6fr .8fr;gap:28px;align-items:start}
+.line{display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:12px}
+.line .stage{border-radius:12px}
+.line h3{font-size:1rem;line-height:1.6}
+.line .q{display:flex;align-items:center;gap:8px;margin-top:6px}
+.q button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+.q span{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.line .rm{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:.85rem;margin-inline-start:8px}
+.line .lt{font-weight:700;text-align:end}
+.sum{border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--surface);display:grid;gap:12px;position:sticky;top:96px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font-size:1.2rem;font-weight:900;border-top:1px solid var(--line);padding-top:12px}
+.note{color:var(--muted);font-size:.9rem}
+.empty{text-align:center;padding:56px 16px;border:1px dashed var(--line);border-radius:24px;display:grid;gap:14px;justify-items:center}
+@media(max-width:860px){.cartgrid{grid-template-columns:1fr}.sum{position:static}.line{grid-template-columns:64px 1fr}.line .lt{grid-column:2;text-align:start}}
+
+/* about / contact */
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-block:32px}
+.val{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);display:grid;gap:8px}
+.val svg{width:30px;height:30px;color:var(--accent)}
+.val p{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.steps div{padding:22px;border-radius:18px;background:var(--surface2);counter-increment:s}
+.steps div::before{content:counter(s,persian);font-family:var(--display);font-size:2rem;color:var(--accent);display:block;line-height:1.2}
+.steps p{color:var(--muted)}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:24px;display:grid;gap:14px;min-width:0}
+.card dl{margin:0;display:grid;gap:12px}
+.card dt{color:var(--muted);font-size:.85rem}
+.card dd{margin:0;font-weight:500}
+label{display:grid;gap:6px;font-weight:500}
+.formnote{color:var(--ok);font-weight:500}
+.numtxt{direction:ltr;unicode-bidi:plaintext;display:inline-block}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:var(--bg2);padding-block:40px 56px;color:var(--muted)}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+footer h4{margin:0 0 8px;color:var(--fg)}
+footer a{display:block;padding:2px 0}
+footer a:hover{color:var(--accent)}
+footer .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:.85rem}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+
+.toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:70;padding-inline:16px}
+.toast span{background:var(--fg);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:500;opacity:0;transform:translateY(12px);transition:.25s}
+.toast.show span{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.dot.on::after{transform:scaleX(1)}}
+</style>
+
+<div id="root" dir="rtl" lang="fa">
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#home" aria-label="لوکس‌اتو، صفحه اصلی"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1b1306" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l2-6h12l2 6M4 16v3M20 16v3M3 16h18"/><circle cx="8" cy="13" r=".6"/><circle cx="16" cy="13" r=".6"/></svg></i>لوکس‌اتو</a>
+      <nav class="nav" aria-label="منوی اصلی">
+        <a href="#home" data-nav="home">خانه</a>
+        <a href="#products" data-nav="products">محصولات</a>
+        <a href="#about" data-nav="about">درباره ما</a>
+        <a href="#contact" data-nav="contact">تماس با ما</a>
+      </nav>
+      <a class="cartbtn" href="#cart" data-nav="cart" aria-label="سبد خرید">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>
+        <span>سبد خرید</span><b id="cartCount" hidden>۰</b>
+      </a>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer>
+    <div class="wrap">
+      <div><div class="logo" style="color:var(--fg);margin-bottom:10px">لوکس‌اتو</div><p>لوازم لوکس و اسپرت خودرو، از شیشه دودی تا اگزوز. نصب تخصصی و ارسال به سراسر کشور.</p></div>
+      <div><h4>صفحات</h4><a href="#products">محصولات</a><a href="#about">درباره ما</a><a href="#contact">تماس با ما</a><a href="#cart">سبد خرید</a></div>
+      <div><h4>دسته‌ها</h4><a href="#products" data-cat="film">شیشه دودی</a><a href="#products" data-cat="light">چراغ خودرو</a><a href="#products" data-cat="lux">لوکس و ویژه</a></div>
+      <p class="fine">این نسخه یک پیش‌نمایش است. نام برند، متن‌ها، قیمت‌ها و تصاویر نمونه‌اند و بعد از عکاسی و ورود فهرست واقعی محصولات جایگزین می‌شوند.</p>
+    </div>
+  </footer>
+  <div class="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+</div>
+
+<script>
+(function(){
+document.documentElement.dir='rtl';document.documentElement.lang='fa';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var fa=function(n){return Number(n).toLocaleString('fa-IR')};
+var money=function(n){return fa(n)+' تومان'};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var CATS=[['all','همه'],['film','شیشه دودی'],['light','چراغ جلو و عقب'],['gear','سردنده'],['console','کنسول'],['wheel','فرمان'],['seat','روکش صندلی'],['exhaust','اگزوز'],['horn','بوق'],['interior','لوازم داخلی'],['lux','لوکس و ویژه']];
+var CATNAME={};CATS.forEach(function(c){CATNAME[c[0]]=c[1]});
+var CATART={film:'film',light:'headlight',gear:'gear',console:'console',wheel:'wheel',seat:'seat',exhaust:'exhaust',horn:'horn',lux:'fridge',interior:'fresh'};
+var CATSUB={film:'سرامیکی و کربنی',light:'جلو، عقب، دی‌آرال',gear:'چرم و کربن',console:'با شارژ بی‌سیم',wheel:'اسپرت و لوکس',seat:'ست کامل',exhaust:'استیل دوپل',horn:'تک‌تن و دوتن',lux:'یخچال و ویژه‌ها',interior:'عطر، برف‌پاک‌کن، جا موبایل'};
+var FEAT={
+ film:['عبور نور قابل انتخاب از ۵ تا ۷۰ درصد','مقاوم در برابر خط و تغییر رنگ','نصب با دستگاه برش دقیق مدل خودرو'],
+ light:['نور سفید و یکدست، بدون سایه','قاب ضدآب و ضدبخار','نصب پلاگ‌اندپلی روی مدل مشخص‌شده'],
+ gear:['دوخت دقیق و رنگ ثابت','دسته محکم با جاگذاری استاندارد','مناسب گیربکس دستی و اتوماتیک'],
+ console:['فضای نگهداری لیوان و وسایل','جنس مقاوم و لمس نرم','نصب بدون تغییر در بدنه'],
+ wheel:['گرفتن راحت و ضدلغزش','مرکز فرمان با علامت دلخواه','سازگار با کیسه هوا و کلیدهای فرمان'],
+ seat:['برش اختصاصی هر مدل','ضدلک و قابل شست‌وشو','کاملاً هماهنگ با فضای داخلی'],
+ exhaust:['استیل ضدزنگ با دوام بالا','صدای عمیق و کنترل‌شده','نصب بدون نیاز به جوشکاری سنگین'],
+ horn:['صدای رسا و تمیز','مصرف برق پایین','سیم‌کشی ساده و رله‌دار'],
+ interior:['کاربردی برای مصرف روزانه','کیفیت مناسب و ظاهر مرتب','ارسال سریع در بسته‌بندی محافظ'],
+ lux:['انتخاب‌شده برای کسانی که جزئیات برایشان مهم است','تعداد محدود در انبار','نصب و راه‌اندازی توسط تیم فروشگاه']
+};
+var P=[
+ {id:1,n:'فیلم شیشه دودی سرامیکی ۳۵٪',c:'film',p:4800000,b:'برگزیده',a:'film',d:'فیلم سرامیکی با عبور نور متعادل. گرما را کم می‌کند و دید داخل به بیرون را واضح نگه می‌دارد.'},
+ {id:2,n:'فیلم شیشه دودی کربنی ۱۵٪',c:'film',p:2900000,a:'film',d:'تیرگی بالا برای حریم خصوصی بیشتر، با ظاهر مات و یکدست.'},
+ {id:3,n:'فیلم ضدحرارت لوکس ۵۰٪',c:'film',p:6400000,b:'جدید',a:'film',d:'روشن و خنک؛ برای کسانی که حرارت را کم می‌خواهند ولی ظاهر شیشه را عوض نمی‌کنند.'},
+ {id:4,n:'چراغ جلو لنزدار سری اسپرت',c:'light',p:12500000,o:14000000,b:'تخفیف',a:'headlight',d:'چراغ جلو لنزدار با نور متمرکز و قاب دودی.'},
+ {id:5,n:'چراغ جلو دی‌آرال لوکس',c:'light',p:15900000,b:'جدید',a:'headlight',d:'خط نورانی دی‌آرال با فرمان سیگنال متحرک.'},
+ {id:6,n:'چراغ عقب ال‌ای‌دی تمام‌بار',c:'light',p:9800000,a:'taillight',d:'نوار نوری یکپارچه در عرض کل صندوق.'},
+ {id:7,n:'چراغ عقب سیگنال داینامیک',c:'light',p:11200000,b:'جدید',a:'taillight',d:'راهنمای متحرک با ظاهر مدرن و روشنایی بالا.'},
+ {id:8,n:'سردنده چرمی دوخت‌دستی',c:'gear',p:1450000,a:'gear',d:'چرم طبیعی با دوخت رنگی و دسته سبک.'},
+ {id:9,n:'سردنده کربن‌فایبر اسپرت',c:'gear',p:1850000,b:'برگزیده',a:'gear',d:'سبک و سفت، با خطوط اسپرت و نشانه دنده.'},
+ {id:10,n:'کنسول وسط چرمی با جالیوانی',c:'console',p:7300000,a:'console',d:'کنسول با ظرف نگهداری و جا برای وسایل کوچک.'},
+ {id:11,n:'کنسول هوشمند با شارژ بی‌سیم',c:'console',p:9600000,b:'لوکس',lux:1,a:'console',d:'صفحه کنترل، شارژ بی‌سیم و دو جالیوانی در یک مجموعه.'},
+ {id:12,n:'فرمان اسپرت چرم و کربن',c:'wheel',p:13800000,b:'لوکس',lux:1,a:'wheel',d:'فرمان ته‌صاف با چرم سوراخ‌دار و دوخت دقیق.'},
+ {id:13,n:'روکش صندلی چرم لوکس (ست کامل)',c:'seat',p:18500000,b:'لوکس',lux:1,a:'seat',d:'ست کامل جلو و عقب با دوخت لوزی.'},
+ {id:14,n:'اگزوز اسپرت دوپل استیل',c:'exhaust',p:8900000,b:'برگزیده',a:'exhaust',d:'دو خروجی استیل با صدای عمیق ولی مناسب شهر.'},
+ {id:15,n:'بوق دوتن لوکس',c:'horn',p:1250000,a:'horn',d:'بوق دوتن رسا با نصب ساده.'},
+ {id:16,n:'یخچال خودرو ۱۲ لیتری',c:'lux',p:14500000,o:16000000,b:'لوکس',lux:1,a:'fridge',d:'سرد و گرم، آرام و کم‌مصرف. برای سفرهای طولانی.'},
+ {id:17,n:'خوشبوکننده لوکس عطر اصل',c:'interior',p:690000,a:'fresh',d:'عطر ماندگار در بطری مینیمال برای داشبورد.'},
+ {id:18,n:'برف‌پاک‌کن آیرودینامیک (جفت)',c:'interior',p:780000,a:'wiper',d:'تیغه یک‌تکه که روی شیشه خط نمی‌اندازد.'},
+ {id:19,n:'جا موبایل مگنتی داشبورد',c:'interior',p:540000,a:'holder',d:'نگه‌دارنده مغناطیسی با پایه ثابت.'}
+];
+var byId=function(id){return P.filter(function(p){return p.id===id})[0]};
+
+var cart={};
+try{var raw=JSON.parse(localStorage.getItem('luxauto-cart')||'{}')||{};Object.keys(raw).forEach(function(k){if(byId(+k)&&raw[k]>0)cart[k]=Math.min(99,Math.floor(raw[k]))})}catch(e){cart={}}
+function save(){try{localStorage.setItem('luxauto-cart',JSON.stringify(cart))}catch(e){}}
+function cnt(){return Object.keys(cart).reduce(function(a,k){return a+cart[k]},0)}
+function badge(){var b=$('#cartCount');b.textContent=fa(cnt());b.hidden=cnt()===0}
+var tt;function toast(m){var t=$('.toast');$('#toastText').textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2200)}
+
+/* ---------- vector art ---------- */
+function art(k){
+ var g='<circle cx="100" cy="104" r="74" fill="var(--a-accent)" opacity=".08"/>',s='';
+ switch(k){
+ case 'film':s='<rect x="30" y="58" width="104" height="90" rx="10" fill="var(--a-steel)" opacity=".18" stroke="var(--a-steel)" stroke-width="2.5"/><rect x="42" y="70" width="80" height="66" rx="6" fill="#050608" opacity=".78"/><path d="M50 128L86 80H106L70 128Z" fill="#fff" opacity=".14"/><path d="M92 128L116 96H122L98 128Z" fill="#fff" opacity=".1"/><rect x="138" y="48" width="34" height="112" rx="17" fill="var(--a-accent)"/><ellipse cx="155" cy="62" rx="12" ry="7" fill="#0d0f12" opacity=".55"/><path d="M143 90H167M143 104H167M143 118H167" stroke="#0d0f12" opacity=".35" stroke-width="3" stroke-linecap="round"/>';break;
+ case 'headlight':s='<path d="M26 120C30 84 68 64 118 64C152 64 172 80 174 100C150 98 118 106 90 128C68 144 40 144 26 120Z" fill="var(--a-dark)" stroke="var(--a-fg)" stroke-opacity=".55" stroke-width="3"/><circle cx="74" cy="102" r="22" fill="none" stroke="var(--a-accent)" stroke-width="3.5"/><circle cx="74" cy="102" r="12" fill="var(--a-fg)" opacity=".9"/><circle cx="74" cy="102" r="5" fill="var(--a-accent)"/><path d="M106 84C132 79 152 84 164 94" stroke="var(--a-steel)" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M36 128C58 134 80 130 98 118" stroke="var(--a-accent)" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>';break;
+ case 'taillight':s='<path d="M24 92C58 76 132 74 178 90L172 126C132 114 70 116 28 132Z" fill="#3a1015" stroke="var(--a-red)" stroke-width="3.5"/><rect x="38" y="97" width="124" height="7" rx="3.5" fill="var(--a-red)"/><circle cx="52" cy="118" r="5" fill="var(--a-red)" opacity=".85"/><circle cx="72" cy="116" r="5" fill="var(--a-red)" opacity=".85"/><circle cx="92" cy="115" r="5" fill="var(--a-red)" opacity=".85"/><path d="M112 114H158" stroke="var(--a-accent)" stroke-width="5" stroke-linecap="round" opacity=".9"/>';break;
+ case 'gear':s='<path d="M95 150H105L108 188H92Z" fill="var(--a-steel)" opacity=".65"/><path d="M68 74C68 42 132 42 132 74C132 96 120 120 110 150H90C80 120 68 96 68 74Z" fill="var(--a-dark)" stroke="var(--a-accent)" stroke-width="3.5"/><path d="M100 50V146" stroke="var(--a-accent)" stroke-width="2.2" stroke-dasharray="5 5"/><circle cx="100" cy="76" r="15" fill="none" stroke="var(--a-fg)" opacity=".55" stroke-width="2"/><path d="M92 76H108M100 68V84" stroke="var(--a-fg)" opacity=".55" stroke-width="2"/>';break;
+ case 'console':s='<path d="M40 152L56 60H144L160 152Z" fill="var(--a-dark)" stroke="var(--a-fg)" stroke-opacity=".4" stroke-width="3"/><rect x="72" y="72" width="56" height="30" rx="5" fill="var(--a-accent)" opacity=".88"/><path d="M80 90L90 82L98 88L108 78L120 90" fill="none" stroke="#1b1306" stroke-width="2.2" stroke-linecap="round"/><circle cx="78" cy="128" r="13" fill="none" stroke="var(--a-steel)" stroke-width="3.5"/><circle cx="122" cy="128" r="13" fill="none" stroke="var(--a-steel)" stroke-width="3.5"/><circle cx="76" cy="112" r="3" fill="var(--a-fg)" opacity=".6"/><circle cx="100" cy="112" r="3" fill="var(--a-fg)" opacity=".6"/><circle cx="124" cy="112" r="3" fill="var(--a-fg)" opacity=".6"/>';break;
+ case 'wheel':s='<circle cx="100" cy="100" r="64" fill="none" stroke="var(--a-fg)" stroke-width="13" opacity=".92"/><circle cx="100" cy="100" r="64" fill="none" stroke="var(--a-accent)" stroke-width="2" stroke-dasharray="4 7"/><path d="M38 98H80L94 118H106L120 98H162" fill="none" stroke="var(--a-fg)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 118V162" stroke="var(--a-fg)" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="106" r="13" fill="var(--a-accent)"/><path d="M92 36H108" stroke="var(--a-accent)" stroke-width="5" stroke-linecap="round"/>';break;
+ case 'seat':s='<path d="M64 36C64 30 70 26 78 26H110C118 26 124 30 126 38L134 112H58Z" fill="var(--a-dark)" stroke="var(--a-fg)" stroke-opacity=".45" stroke-width="3"/><path d="M70 56L118 104M70 80L94 104M118 56L76 104M118 80L100 104M88 40L128 80" stroke="var(--a-accent)" stroke-width="1.8" opacity=".6" fill="none"/><path d="M52 118H142C152 118 158 126 156 136L152 156H48L44 136C42 126 44 118 52 118Z" fill="var(--a-dark)" stroke="var(--a-fg)" stroke-opacity=".45" stroke-width="3"/><path d="M58 128H138" stroke="var(--a-accent)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>';break;
+ case 'exhaust':s='<circle cx="66" cy="104" r="36" fill="#1b1e24" stroke="var(--a-steel)" stroke-width="7"/><circle cx="66" cy="104" r="23" fill="#07080a"/><circle cx="134" cy="104" r="36" fill="#1b1e24" stroke="var(--a-steel)" stroke-width="7"/><circle cx="134" cy="104" r="23" fill="#07080a"/><path d="M40 82A36 36 0 0 1 66 68" stroke="#fff" opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M108 82A36 36 0 0 1 134 68" stroke="#fff" opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 112Q66 124 76 112" stroke="var(--a-accent)" stroke-width="2.4" fill="none" opacity=".7"/><path d="M124 112Q134 124 144 112" stroke="var(--a-accent)" stroke-width="2.4" fill="none" opacity=".7"/>';break;
+ case 'horn':s='<rect x="34" y="88" width="44" height="26" rx="7" fill="var(--a-steel)"/><path d="M78 92L148 60V144L78 110Z" fill="var(--a-accent)"/><ellipse cx="148" cy="102" rx="10" ry="42" fill="#0d0f12" stroke="var(--a-accent)" stroke-width="4"/><path d="M168 78Q184 102 168 126M176 64Q200 102 176 140" stroke="var(--a-fg)" opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 114V138" stroke="var(--a-steel)" stroke-width="5" stroke-linecap="round"/>';break;
+ case 'fridge':s='<rect x="48" y="48" width="104" height="112" rx="12" fill="var(--a-dark)" stroke="var(--a-steel)" stroke-width="3.5"/><rect x="58" y="58" width="84" height="48" rx="6" fill="var(--a-steel)" opacity=".24"/><path d="M100 66V98M85 82H115M89 70L111 94M111 70L89 94" stroke="var(--a-fg)" stroke-width="2.6" stroke-linecap="round"/><rect x="60" y="118" width="80" height="7" rx="3.5" fill="var(--a-accent)"/><rect x="60" y="134" width="30" height="14" rx="3" fill="var(--a-accent)" opacity=".85"/><circle cx="116" cy="141" r="4" fill="var(--a-fg)" opacity=".7"/><circle cx="130" cy="141" r="4" fill="var(--a-fg)" opacity=".7"/>';break;
+ case 'fresh':s='<rect x="84" y="40" width="32" height="16" rx="4" fill="var(--a-accent)"/><path d="M80 60H120V76C134 84 140 102 140 122V148C140 158 132 164 122 164H78C68 164 60 158 60 148V122C60 102 66 84 80 76Z" fill="var(--a-dark)" stroke="var(--a-fg)" stroke-opacity=".45" stroke-width="3"/><rect x="76" y="100" width="48" height="38" rx="5" fill="none" stroke="var(--a-accent)" stroke-width="1.8"/><path d="M100 108C90 113 90 127 100 132C110 127 110 113 100 108Z" fill="var(--a-accent)"/>';break;
+ case 'wiper':s='<path d="M22 134C68 96 132 96 178 134" stroke="var(--a-fg)" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M22 144C68 106 132 106 178 144" stroke="var(--a-accent)" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M100 102L130 40" stroke="var(--a-steel)" stroke-width="9" stroke-linecap="round"/><circle cx="130" cy="40" r="7" fill="var(--a-accent)"/>';break;
+ case 'holder':s='<rect x="66" y="36" width="68" height="108" rx="13" fill="#1a1e24" stroke="var(--a-fg)" stroke-opacity=".55" stroke-width="3"/><rect x="73" y="48" width="54" height="82" rx="5" fill="var(--a-steel)" opacity=".34"/><path d="M52 98H66M134 98H148" stroke="var(--a-accent)" stroke-width="7" stroke-linecap="round"/><path d="M100 144V172" stroke="var(--a-steel)" stroke-width="9" stroke-linecap="round"/><ellipse cx="100" cy="176" rx="30" ry="8" fill="var(--a-accent)" opacity=".8"/>';break;
+ }
+ return '<svg viewBox="0 0 200 200" role="img" aria-label="تصویر محصول" focusable="false">'+g+s+'</svg>';
+}
+function stage(k){return '<div class="stage">'+art(k)+'</div>'}
+
+/* ---------- components ---------- */
+var IC={
+ ship:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="1.8"/><circle cx="16" cy="17" r="1.8"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.5-6.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>'
+};
+function card(p){
+ return '<article class="pc"><a href="#p-'+p.id+'" aria-label="'+p.n+'"><div class="stage">'+art(p.a)+(p.b?'<span class="badge">'+p.b+'</span>':'')+'</div></a>'
+ +'<h3><a href="#p-'+p.id+'">'+p.n+'</a></h3><div class="meta">'+CATNAME[p.c]+'</div>'
+ +'<div class="price"><b>'+money(p.p)+'</b>'+(p.o?'<s>'+money(p.o)+'</s>':'')+'</div>'
+ +'<button class="btn primary" data-add="'+p.id+'">'+IC.plus+'افزودن به سبد</button></article>';
+}
+
+/* ---------- state & routing ---------- */
+var cleanups=[];
+var shop={cat:'all',sort:'def'};
+function clean(){while(cleanups.length){try{cleanups.pop()()}catch(e){}}}
+
+function home(){
+ var feat=P.filter(function(p){return p.b==='برگزیده'||p.b==='جدید'||p.b==='لوکس'||p.b==='تخفیف'});
+ $('#app').innerHTML=
+ '<section class="hero" id="hero" aria-roledescription="carousel" aria-label="اتفاق‌های مهم فروشگاه">'
+ +'<div class="slides" id="slides" tabindex="0">'
+  +'<article class="slide s1" aria-label="اسلاید ۱ از ۴"><div class="wrap"><div class="copy"><span class="tag">جشنواره شب یلدا</span><h1>بلندترین شب سال، کوتاه‌ترین قیمت‌ها</h1><p class="lead">تا ۳۰ درصد تخفیف روی چراغ جلو و عقب، سردنده و کنسول‌های لوکس. موجودی هر مدل محدود است.</p>'
+   +'<div class="count" id="count" aria-label="زمان باقی‌مانده تا پایان جشنواره"><div><b id="cd">۰</b><small>روز</small></div><div><b id="ch">۰</b><small>ساعت</small></div><div><b id="cm">۰</b><small>دقیقه</small></div><div><b id="cs">۰</b><small>ثانیه</small></div></div>'
+   +'<a class="btn primary" href="#products" data-cat="light">مشاهده چراغ‌ها و تخفیف‌ها</a></div><div class="art">'+stage('headlight')+'</div></div></article>'
+  +'<article class="slide s2" aria-label="اسلاید ۲ از ۴"><div class="wrap"><div class="copy"><span class="tag">تازه رسیده</span><h2>یخچال خودرو؛ نوشیدنی سرد در هر مسیر</h2><p class="lead">ظرفیت ۱۲ لیتر، سرد و گرم، آرام و کم‌مصرف. مخصوص سفر و خودروهای لوکس.</p><a class="btn primary" href="#p-16">دیدن محصول</a></div><div class="art">'+stage('fridge')+'</div></div></article>'
+  +'<article class="slide s3" aria-label="اسلاید ۳ از ۴"><div class="wrap"><div class="copy"><span class="tag">شیشه دودی</span><h2>نور را ببند، آرامش را نگه دار</h2><p class="lead">فیلم سرامیکی و کربنی با درجه‌های مختلف. قبل از خرید، تیرگی را خودتان روی شیشه ببینید.</p><button class="btn primary" data-scroll="tint">امتحان درجه تیرگی</button></div><div class="art">'+stage('film')+'</div></div></article>'
+  +'<article class="slide s4" aria-label="اسلاید ۴ از ۴"><div class="wrap"><div class="copy"><span class="tag">محصول ویژه</span><h2>اگزوز اسپرت؛ صدایی که شنیده می‌شود</h2><p class="lead">دوپل استیل با صدای عمیق و کنترل‌شده، ساخته‌شده برای شهر و مسیرهای باز.</p><a class="btn primary" href="#p-14">دیدن محصول</a></div><div class="art">'+stage('exhaust')+'</div></div></article>'
+ +'</div>'
+ +'<div class="hbar"><div class="wrap"><div class="dots" role="group" aria-label="انتخاب اسلاید"><button class="dot" aria-label="اسلاید ۱"></button><button class="dot" aria-label="اسلاید ۲"></button><button class="dot" aria-label="اسلاید ۳"></button><button class="dot" aria-label="اسلاید ۴"></button></div>'
+ +'<div class="arrows"><button id="hprev" aria-label="اسلاید قبلی">→</button><button id="hnext" aria-label="اسلاید بعدی">←</button></div></div></div>'
+ +'</section>'
+ +'<div class="wrap"><div class="trust"><div>'+IC.ship+'<span><b>ارسال به سراسر کشور</b><small>رایگان بالای ۱۰ میلیون تومان</small></span></div><div>'+IC.shield+'<span><b>ضمانت اصالت</b><small>محصول اصل با گارانتی</small></span></div><div>'+IC.tool+'<span><b>نصب تخصصی</b><small>در مرکز فروشگاه</small></span></div><div>'+IC.phone+'<span><b>مشاوره تلفنی</b><small>انتخاب مدل مناسب</small></span></div></div></div>'
+ +'<section class="sec"><div class="wrap"><div class="sechead"><div><h2>دنبال چه می‌گردی؟</h2><p>از شیشه دودی تا اگزوز، هر بخش را جداگانه ببین.</p></div><a class="btn ghost" href="#products" data-cat="all">همه محصولات</a></div><div class="cats">'
+ +Object.keys(CATART).map(function(k){return '<a class="cat" href="#products" data-cat="'+k+'">'+stage(CATART[k])+'<span>'+CATNAME[k]+'</span><small>'+CATSUB[k]+'</small></a>'}).join('')
+ +'</div></div></section>'
+ +'<section class="sec alt" id="tint"><div class="wrap tint"><div class="view"><svg viewBox="0 0 600 340" id="tintSvg" role="img" aria-label="پیش‌نمایش شیشه دودی روی پنجره خودرو"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6fb6"/><stop offset=".62" stop-color="#f2b46b"/><stop offset="1" stop-color="#f8dca6"/></linearGradient><clipPath id="win"><path d="M92 300L150 78Q156 62 174 62H452Q476 62 488 84L548 300Z"/></clipPath></defs>'
+ +'<g clip-path="url(#win)"><rect width="600" height="340" fill="url(#sky)"/><circle cx="430" cy="196" r="38" fill="#fff3c4"/><path d="M0 250L90 190L170 240L260 170L350 236L450 180L600 250V340H0Z" fill="#3c4f6e" opacity=".85"/><g fill="#26344b"><rect x="120" y="170" width="34" height="140"/><rect x="160" y="150" width="28" height="160"/><rect x="196" y="190" width="40" height="120"/><rect x="300" y="160" width="30" height="150"/><rect x="336" y="180" width="44" height="130"/><rect x="480" y="168" width="34" height="140"/></g><rect y="262" width="600" height="80" fill="#2a2d33"/><path d="M0 286H600" stroke="#f2e6b0" stroke-width="3" stroke-dasharray="24 18"/></g>'
+ +'<path id="tintLayer" d="M92 300L150 78Q156 62 174 62H452Q476 62 488 84L548 300Z" fill="#050608" opacity=".6"/><path d="M200 62H260L170 300H110Z" fill="#fff" opacity=".07" clip-path="url(#win)"/>'
+ +'<path fill-rule="evenodd" fill="#101216" d="M0 0H600V340H0ZM92 300L150 78Q156 62 174 62H452Q476 62 488 84L548 300Z"/><path d="M92 300L150 78Q156 62 174 62H452Q476 62 488 84L548 300Z" fill="none" stroke="#dcae62" stroke-opacity=".5" stroke-width="2"/><rect x="250" y="314" width="100" height="8" rx="4" fill="#2a2f38"/></svg></div>'
+ +'<div class="panel"><h2>درجه تیرگی را خودت ببین</h2><p>اسلایدر را حرکت بده تا ببینی هر درجه از شیشه دودی چه حسی دارد. عدد، درصد نوری است که از شیشه عبور می‌کند.</p>'
+ +'<div class="read"><b id="vltNum">۳۵٪</b><span id="vltTxt"></span></div>'
+ +'<div><input type="range" id="vlt" min="5" max="70" step="5" value="35" aria-label="درصد عبور نور"><div class="legend"><span>تیره‌تر</span><span>روشن‌تر</span></div></div>'
+ +'<div class="presets" id="presets">'+[5,15,35,50,70].map(function(v){return '<button class="chip" data-v="'+v+'" aria-pressed="'+(v===35)+'">'+fa(v)+'٪</button>'}).join('')+'</div>'
+ +'<p class="note">قوانین راهنمایی و رانندگی درباره درجه تیرگی شیشه را حتماً در نظر بگیر. تیم ما بهترین گزینه را برای خودروی تو پیشنهاد می‌دهد.</p>'
+ +'<div><a class="btn primary" href="#products" data-cat="film">دیدن فیلم‌های شیشه دودی</a></div></div></div></section>'
+ +'<section class="sec"><div class="wrap"><div class="sechead"><div><h2>پیشنهادهای ویژه</h2><p>تازه‌ها، پرفروش‌ها و محصولات تخفیف‌دار.</p></div><div class="railctl"><button data-rail="prev" aria-label="قبلی">→</button><button data-rail="next" aria-label="بعدی">←</button></div></div>'
+ +'<div class="railwrap"><div class="rail" id="rail" tabindex="0" aria-label="محصولات ویژه">'+feat.map(card).join('')+'</div></div></div></section>'
+ +'<section class="sec alt"><div class="wrap spot"><div class="stage">'+art('wheel')+'</div><div><span class="tag">بخش لوکس</span><h2 style="margin-top:12px">برای کسانی که جزئیات برایشان مهم است</h2><p style="color:var(--muted)">فرمان‌های خاص، روکش چرم، کنسول هوشمند و یخچال خودرو؛ مجموعه‌ای که داخل خودرو را شبیه سالن نمایشگاه می‌کند.</p>'
+ +'<ul><li>'+IC.star+'<span><b>انتخاب‌شده و محدود</b><br>هر محصول لوکس قبل از ورود به فروشگاه بررسی می‌شود.</span></li><li>'+IC.tool+'<span><b>نصب توسط متخصص</b><br>بدون آسیب به داخل خودرو و با ضمانت نصب.</span></li><li>'+IC.shield+'<span><b>گارانتی اصالت</b><br>فاکتور رسمی و ضمانت تعویض.</span></li></ul>'
+ +'<a class="btn primary" href="#products" data-cat="lux">مشاهده محصولات لوکس</a></div></div></section>'
+ +'<section class="sec"><div class="wrap"><div class="cta"><div><h2>مدل خودرو و نیازت را بگو</h2><p>مشاوران ما در انتخاب قطعه مناسب کمکت می‌کنند.</p></div><a class="btn primary" href="#contact">تماس با ما</a></div></div></section>';
+ initHero();initTimer();initTint();initRail();
+}
+
+function initHero(){
+ var sl=$('#slides'),hero=$('#hero');if(!sl)return;
+ var slides=$$('.slide',sl),dots=$$('.dot',hero),cur=0,paused=false,vis=true,timer;
+ function sign(){return getComputedStyle(sl).direction==='rtl'?-1:1}
+ function go(i){cur=(i+slides.length)%slides.length;sl.scrollTo({left:sign()*cur*sl.clientWidth,behavior:reduce?'auto':'smooth'})}
+ function sched(){clearTimeout(timer);if(!paused&&vis&&!reduce&&!document.hidden)timer=setTimeout(function(){go(cur+1)},6000)}
+ function mark(){dots.forEach(function(d){d.classList.remove('on')});void hero.offsetWidth;dots.forEach(function(d,i){if(i===cur){d.classList.add('on');d.setAttribute('aria-current','true')}else d.removeAttribute('aria-current')});sched()}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.6){var i=slides.indexOf(e.target);if(i!==cur||!$('.dot.on',hero)){cur=i;mark()}}})},{root:sl,threshold:[.6]});
+ slides.forEach(function(s){io.observe(s)});
+ var vio=new IntersectionObserver(function(es){vis=es[0].isIntersecting;sched()},{threshold:.2});vio.observe(hero);
+ dots.forEach(function(d,i){d.addEventListener('click',function(){go(i)})});
+ $('#hnext').addEventListener('click',function(){go(cur+1)});
+ $('#hprev').addEventListener('click',function(){go(cur-1)});
+ sl.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur-1)}});
+ function pause(){paused=true;hero.classList.add('paused');clearTimeout(timer)}
+ function resume(){paused=false;hero.classList.remove('paused');mark()}
+ hero.addEventListener('mouseenter',pause);hero.addEventListener('mouseleave',resume);
+ hero.addEventListener('focusin',pause);hero.addEventListener('focusout',resume);
+ var vc=function(){sched()};document.addEventListener('visibilitychange',vc);
+ mark();
+ cleanups.push(function(){clearTimeout(timer);io.disconnect();vio.disconnect();document.removeEventListener('visibilitychange',vc)});
+}
+function initTimer(){
+ var end=new Date('2026-12-21T20:00:00+03:30').getTime();
+ function tick(){var d=Math.max(0,end-Date.now()),s=Math.floor(d/1000);
+  var set=function(id,v){var el=$(id);if(el)el.textContent=fa(v)};
+  set('#cd',Math.floor(s/86400));set('#ch',Math.floor(s%86400/3600));set('#cm',Math.floor(s%3600/60));set('#cs',s%60)}
+ tick();var iv=setInterval(tick,1000);cleanups.push(function(){clearInterval(iv)});
+}
+function initTint(){
+ var r=$('#vlt');if(!r)return;
+ function set(v){v=+v;r.value=v;$('#tintLayer').setAttribute('opacity',((100-v)/100*0.95).toFixed(2));$('#vltNum').textContent=fa(v)+'٪';
+  $('#vltTxt').textContent=v<=15?'حریم خصوصی بالا، دید شب ضعیف‌تر':v<=35?'تعادل خوب بین گرما و دید':v<=50?'ملایم و روشن':'تقریباً شفاف، حرارت‌گیر';
+  $$('#presets .chip').forEach(function(c){c.setAttribute('aria-pressed',String(+c.dataset.v===v))})}
+ r.addEventListener('input',function(){set(r.value)});
+ $('#presets').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)set(c.dataset.v)});
+ set(35);
+}
+function initRail(){
+ var rail=$('#rail');if(!rail)return;
+ $$('[data-rail]').forEach(function(b){b.addEventListener('click',function(){var w=rail.clientWidth*.8;rail.scrollBy({left:(b.dataset.rail==='next'?-1:1)*w,behavior:reduce?'auto':'smooth'})})});
+}
+
+function products(){
+ function list(){
+  var l=P.filter(function(p){return shop.cat==='all'||(shop.cat==='lux'?(p.lux||p.c==='lux'):p.c===shop.cat)});
+  if(shop.sort==='lo')l.sort(function(a,b){return a.p-b.p});else if(shop.sort==='hi')l.sort(function(a,b){return b.p-a.p});
+  return l;
+ }
+ function draw(){
+  var l=list();
+  $('#pgrid').innerHTML=l.length?l.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><p>محصولی در این دسته پیدا نشد.</p></div>';
+  $('#pcount').textContent=fa(l.length)+' محصول';
+  $$('#chips .chip').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.c===shop.cat))});
+ }
+ $('#app').innerHTML='<section class="page"><div class="wrap"><div class="pagehead"><h1>محصولات</h1><p>همه لوازم لوکس و اسپرت خودرو در یک‌جا.</p></div>'
+ +'<div class="bar"><div class="chips" id="chips">'+CATS.map(function(c){return '<button class="chip" data-c="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>'}).join('')+'</div>'
+ +'<label style="display:flex;gap:8px;align-items:center;font-weight:400">مرتب‌سازی<select id="sort"><option value="def">پیش‌فرض</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option></select></label></div>'
+ +'<p class="count-note" id="pcount" style="margin-bottom:14px"></p><div class="pgrid" id="pgrid"></div></div></section>';
+ $('#sort').value=shop.sort;
+ $('#chips').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c){shop.cat=c.dataset.c;draw()}});
+ $('#sort').addEventListener('change',function(e){shop.sort=e.target.value;draw()});
+ draw();
+}
+
+function detail(id){
+ var p=byId(id);if(!p){location.hash='products';return}
+ var rel=P.filter(function(x){return x.c===p.c&&x.id!==p.id}).slice(0,4);
+ if(rel.length<4)rel=rel.concat(P.filter(function(x){return x.c!==p.c&&x.b&&x.id!==p.id}).slice(0,4-rel.length));
+ $('#app').innerHTML='<section class="page"><div class="wrap"><div class="detail"><div class="stage">'+art(p.a)+'</div><div class="info">'
+ +'<div class="crumb"><a href="#home">خانه</a> / <a href="#products" data-cat="'+p.c+'">'+CATNAME[p.c]+'</a></div>'
+ +(p.b?'<span class="tag" style="align-self:flex-start">'+p.b+'</span>':'')
+ +'<h1>'+p.n+'</h1><p style="color:var(--muted)">'+p.d+'</p>'
+ +'<div class="price"><b>'+money(p.p)+'</b>'+(p.o?'<s>'+money(p.o)+'</s>':'')+'</div>'
+ +'<ul class="feat">'+FEAT[p.c].map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul>'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-add="'+p.id+'">'+IC.plus+'افزودن به سبد</button><a class="btn" href="#contact">مشاوره قبل از خرید</a></div>'
+ +'<p class="note">قیمت و موجودی در این نسخه نمونه است.</p></div></div>'
+ +'<div class="sechead" style="margin-top:56px"><h2 style="font-family:var(--display);font-weight:400;font-size:2rem">محصولات مرتبط</h2></div><div class="pgrid">'+rel.map(card).join('')+'</div></div></section>';
+}
+
+function cartPage(){
+ var ids=Object.keys(cart);
+ if(!ids.length){$('#app').innerHTML='<section class="page"><div class="wrap"><div class="pagehead"><h1>سبد خرید</h1></div><div class="empty"><p style="font-size:1.1rem">سبد خرید خالی است.</p><a class="btn primary" href="#products">دیدن محصولات</a></div></div></section>';return}
+ var sub=ids.reduce(function(a,k){return a+byId(+k).p*cart[k]},0),ship=sub>=10000000?0:250000;
+ $('#app').innerHTML='<section class="page"><div class="wrap"><div class="pagehead"><h1>سبد خرید</h1><p>'+fa(cnt())+' کالا</p></div><div class="cartgrid"><div>'
+ +ids.map(function(k){var p=byId(+k),q=cart[k];return '<div class="line"><div class="stage">'+art(p.a)+'</div><div><h3><a href="#p-'+p.id+'">'+p.n+'</a></h3><div class="q"><button data-q="'+p.id+'" data-d="-1" aria-label="کم کردن">−</button><span>'+fa(q)+'</span><button data-q="'+p.id+'" data-d="1" aria-label="زیاد کردن">+</button><button class="rm" data-rm="'+p.id+'">حذف</button></div></div><div class="lt">'+money(p.p*q)+'</div></div>'}).join('')
+ +'</div><aside class="sum"><div><span>جمع کالاها</span><b>'+money(sub)+'</b></div><div><span>هزینه ارسال</span><b>'+(ship?money(ship):'رایگان')+'</b></div>'+(ship?'<p class="note">با خرید بالای ۱۰ میلیون تومان ارسال رایگان می‌شود.</p>':'')
+ +'<div class="tot"><span>مبلغ قابل پرداخت</span><span>'+money(sub+ship)+'</span></div><button class="btn primary" data-pay>ادامه و پرداخت</button><p class="note" id="payNote" hidden>درگاه پرداخت در نسخه نهایی به این دکمه متصل می‌شود.</p></aside></div></div></section>';
+}
+
+function about(){
+ $('#app').innerHTML='<section class="page"><div class="wrap"><div class="pagehead"><h1>درباره ما</h1><p>فروشگاهی برای کسانی که خودرو را فقط وسیله نمی‌دانند.</p></div>'
+ +'<div class="two"><div><p style="font-size:1.1rem;color:var(--muted)">لوکس‌اتو از دغدغه‌ی یک چیز ساده شروع شد: پیدا کردن قطعه‌ی درست، با کیفیت درست، بدون چرخیدن بین ده مغازه. امروز شیشه دودی، چراغ، سردنده، کنسول، فرمان، اگزوز و محصولات لوکس را یک‌جا عرضه می‌کنیم و خودمان هم نصب می‌کنیم.</p><p style="margin-top:14px;color:var(--muted)">متن این صفحه نمونه است و با داستان واقعی فروشگاه شما جایگزین می‌شود.</p></div><div class="stage" style="max-width:340px;justify-self:center;width:100%">'+art('console')+'</div></div>'
+ +'<div class="vals"><div class="val">'+IC.shield+'<h3>اصالت</h3><p>هر محصول با فاکتور و گارانتی عرضه می‌شود.</p></div><div class="val">'+IC.tool+'<h3>نصب تخصصی</h3><p>نصاب‌ها با مدل خودروی شما آشنا هستند.</p></div><div class="val">'+IC.star+'<h3>انتخاب دقیق</h3><p>فقط محصولاتی که خودمان پشتشان هستیم.</p></div><div class="val">'+IC.phone+'<h3>پاسخگویی</h3><p>پیش و بعد از خرید کنارتان هستیم.</p></div></div>'
+ +'<h2 style="font-family:var(--display);font-weight:400;font-size:2rem;margin-bottom:16px">خرید چطور انجام می‌شود</h2><div class="steps"><div><h3>انتخاب</h3><p>محصول را از سایت انتخاب کنید یا از ما مشاوره بگیرید.</p></div><div><h3>هماهنگی</h3><p>سازگاری با مدل خودرو را تأیید می‌کنیم.</p></div><div><h3>ارسال یا نصب</h3><p>به کل کشور ارسال می‌کنیم یا در مرکز نصب می‌کنیم.</p></div></div></div></section>';
+}
+
+function contact(){
+ $('#app').innerHTML='<section class="page"><div class="wrap"><div class="pagehead"><h1>تماس با ما</h1><p>مدل خودرو و قطعه‌ای که دنبالش هستید را بنویسید.</p></div><div class="two"><div class="card"><dl>'
+ +'<div><dt>آدرس</dt><dd>تهران، خیابان نمونه، پلاک ۰ (نمونه)</dd></div><div><dt>تلفن</dt><dd><span class="numtxt">021-0000 0000</span> (نمونه)</dd></div><div><dt>ساعت کاری</dt><dd>شنبه تا پنجشنبه، ۹ تا ۲۰</dd></div><div><dt>پیام‌رسان</dt><dd><span class="numtxt">@luxauto_sample</span> (نمونه)</dd></div></dl></div>'
+ +'<form class="card" id="cform" novalidate><label for="cn">نام شما<input type="text" id="cn" autocomplete="name"></label><label for="cp">شماره تماس<input type="tel" id="cp" autocomplete="tel" dir="ltr" style="text-align:right"></label>'
+ +'<label for="cc">موضوع<select id="cc" style="width:100%">'+CATS.slice(1).map(function(c){return '<option>'+c[1]+'</option>'}).join('')+'</select></label>'
+ +'<label for="cm">پیام<textarea id="cm" rows="4" placeholder="مثلاً: پژو ۲۰۷ مدل ۱۴۰۱، شیشه دودی ۳۵٪"></textarea></label>'
+ +'<button class="btn primary" type="submit">ارسال پیام</button><p class="formnote" id="fnote" hidden>این فرم در نسخه نمایشی فعال نیست. در سایت نهایی پیام شما برای فروشگاه ارسال می‌شود.</p></form></div></div></section>';
+ $('#cform').addEventListener('submit',function(e){e.preventDefault();$('#fnote').hidden=false});
+}
+
+function route(){
+ clean();
+ var h=(location.hash||'#home').slice(1),m=/^p-(\d+)$/.exec(h),cur=h;
+ if(h==='products')products();else if(m){detail(+m[1]);cur='products'}else if(h==='cart')cartPage();else if(h==='about')about();else if(h==='contact')contact();else{home();cur='home'}
+ $$('[data-nav]').forEach(function(a){if(a.dataset.nav===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+
+/* ---------- global events ---------- */
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var cat=t.closest('[data-cat]');if(cat){shop.cat=cat.dataset.cat;if(location.hash==='#products')setTimeout(route,0)}
+ var add=t.closest('[data-add]');
+ if(add){var id=add.dataset.add;cart[id]=Math.min(99,(cart[id]||0)+1);save();badge();toast('به سبد خرید اضافه شد');return}
+ var q=t.closest('[data-q]');
+ if(q){var k=q.dataset.q,n=(cart[k]||0)+(+q.dataset.d);if(n<=0)delete cart[k];else cart[k]=Math.min(99,n);save();badge();cartPage();return}
+ var rm=t.closest('[data-rm]');if(rm){delete cart[rm.dataset.rm];save();badge();cartPage();return}
+ if(t.closest('[data-pay]')){$('#payNote').hidden=false;return}
+ var sc=t.closest('[data-scroll]');if(sc){var el=document.getElementById(sc.dataset.scroll);if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+});
+window.addEventListener('hashchange',route);
+badge();route();
+})();
+</script>
